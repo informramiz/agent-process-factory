@@ -1,0 +1,20 @@
+factory-revision: b8d3e0adab26
+Role: Gate script
+The team's checker scripts: they decide by code and answer with an exit code.
+Source: ex-qa:9-10
+
+Stage: [configurable default] Release check: the build is checked against the QA record (lane release)
+  gate: [configurable default] Release check against the QA record
+  PASS: a PASS is recorded for this exact build: the developer ships it -> The developer ships the checked build to production
+  WAIVE: no PASS record but a written waiver of the lead for the failing case: the developer ships it, for this one release -> The developer ships the checked build to production by Team lead
+  FAIL-nodefect: no PASS record and no written waiver: refused, nothing is shipped -> Refused: nothing was shipped
+Stage: [proposed improvement] Compare the checksum of the shipped file with the tested file (lane release)
+  next: The build is in production
+
+Rules for this role: 3. Cross-lane and lane-less rules are listed by title below; single-lane groups are one line each. Read a rule before you act on it:
+  ./load --rev <rev> --rules <id>,<id>   (full text; <rev> = Job revision above, pass it always)
+  ./load --rev <rev> --role gate-script --lane <lane-id>   (every rule of that lane, titles and marks as here)
+[qa] 1 rules: ./load --rev <rev> --role gate-script --lane qa
+[release] 2 rules: ./load --rev <rev> --role gate-script --lane release
+
+Open conflicts (not decided): c1

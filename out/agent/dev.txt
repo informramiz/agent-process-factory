@@ -1,0 +1,22 @@
+factory-revision: b8d3e0adab26
+Role: Developer
+Works one ticket on one branch, fixes what QA sends back, ships the checked build.
+Source: ex-dev:8, ex-release:5
+
+Stage: [observed practice] The developer ships the checked build to production (lane release)
+  next: The build is in production
+Stage: [observed practice] BYPASS, not enforced: hotfix straight to production (lane release)
+  gate: [observed practice] Hotfix path: no gate
+  BYPASS, skips the QA lane: goes to production without QA -> The build is in production
+Stage: [observed practice] A developer works the ticket on one branch (lane build)
+  next: The lead reviews the change before it goes to QA
+
+Rules for this role: 4. Cross-lane and lane-less rules are listed by title below; single-lane groups are one line each. Read a rule before you act on it:
+  ./load --rev <rev> --rules <id>,<id>   (full text; <rev> = Job revision above, pass it always)
+  ./load --rev <rev> --role dev --lane <lane-id>   (every rule of that lane, titles and marks as here)
+[build] 1 rules: ./load --rev <rev> --role dev --lane build
+[build+qa]
+fail-returns A FAIL goes back to the developer with the failing case
+[release] 2 rules: ./load --rev <rev> --role dev --lane release
+
+Open conflicts (not decided): c1

@@ -1,0 +1,19 @@
+# Lanes of the example team: build, QA, release. A lane with modelled = false shows as "not modelled yet".
+
+[[lane]]
+id = "build"
+name = "Build"
+order = 1
+modelled = true
+
+[[lane]]
+id = "qa"
+name = "QA"
+order = 2
+modelled = true
+
+[[lane]]
+id = "release"
+name = "Release"
+order = 3
+modelled = true

@@ -1,0 +1,56 @@
+# Sources: every file the model cites. The hash is the sha256 of the whole file as it was read.
+# The example team keeps its documents in one folder, the file root "team" (folder set in factory.toml).
+
+# An item labelled basis = "default" may cite only these sources: the documents that state the defaults the factory ships.
+default_sources = ["ex-defaults"]
+
+[[root]]
+id = "team"
+kind = "file"
+
+# Files that match a [[discover]] glob and are neither a source nor ignored are reported as undeclared.
+[[discover]]
+root = "team"
+globs = ["docs/*.md", "scripts/*"]
+
+[[ignored]]
+root = "team"
+path = "docs/changelog.md"
+sha256 = "1589aa22dfcb69f370d84244c5a5873b12cd52204ebfa94e5d229fd5fd2eec71"
+reason = "release notes for outsiders, states no process rule"
+
+[[source]]
+id = "ex-dev"
+root = "team"
+path = "docs/dev-process.md"
+sha256 = "a3b97b1b97c0bd4649bbef544c9cfd635ab170f507973244b655863e25e6ccbe"
+
+[[source]]
+id = "ex-qa"
+root = "team"
+path = "docs/qa-process.md"
+sha256 = "95fbec951b85e990ae1f07b89b76d711b8ea6a6b0145a2418b555207e7409cd5"
+
+[[source]]
+id = "ex-release"
+root = "team"
+path = "docs/release-policy.md"
+sha256 = "df01fbb8649832fc3dc5d58daa087bbea1de4d824a1f9ca6e78b54b466eceac9"
+
+[[source]]
+id = "ex-defaults"
+root = "team"
+path = "docs/factory-defaults.md"
+sha256 = "b9c1385ee9a1389743e6b1d703d37cd9fa69936ba45cd96685f22b55540b0c89"
+
+[[source]]
+id = "ex-proposals"
+root = "team"
+path = "docs/proposals.md"
+sha256 = "63fbd7e1acd2439b904993f9ef48c21bc6ef31afa9f5e0be1e47a8651027bc22"
+
+[[source]]
+id = "ex-gate"
+root = "team"
+path = "scripts/qa-gate.sh"
+sha256 = "c2070f446a5ba331565ead6adbdefbeac5b178810afb4ea9e5f8904eb0f04c45"

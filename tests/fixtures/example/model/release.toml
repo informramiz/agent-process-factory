@@ -1,0 +1,117 @@
+# Release lane of the example team: a build ships only with a QA PASS recorded for that exact build, or a written waiver of the lead.
+
+[[terminal]]
+id = "t.shipped"
+name = "The build is in production"
+cite = "ex-release:5"
+
+[[terminal]]
+id = "t.refused"
+name = "Refused: nothing was shipped"
+cite = "ex-release:6"
+
+[[stage]]
+id = "rel.verify"
+lane = "release"
+order = 1
+name = "Release check: the build is checked against the QA record"
+owner = "gate-script"
+inputs = ["a build id", "the QA record"]
+outputs = ["allowed, or refused"]
+cite = "ex-defaults:7"
+basis = "default"
+entry = true
+gate = "g.verify"
+
+[[stage]]
+id = "rel.ship"
+lane = "release"
+order = 2
+name = "The developer ships the checked build to production"
+owner = "dev"
+inputs = ["a build that passed the release check"]
+outputs = ["a build in production"]
+cite = "ex-release:5, ex-release:14-15"
+basis = "observed"
+next = "t.shipped"
+
+[[stage]]
+id = "rel.checksum"
+lane = "release"
+order = 3
+name = "Compare the checksum of the shipped file with the tested file"
+owner = "gate-script"
+inputs = ["the tested file", "the file chosen for shipping"]
+outputs = ["same bytes, or refused"]
+cite = "ex-proposals:5"
+basis = "proposed"
+side = true
+inventory_only = true
+next = "t.shipped"
+
+[[stage]]
+id = "rel.hotfix"
+lane = "release"
+order = 4
+name = "BYPASS, not enforced: hotfix straight to production"
+owner = "dev"
+inputs = ["a production outage"]
+outputs = ["a fix in production, the lead told within one hour"]
+cite = "ex-dev:15-16"
+basis = "observed"
+side = true
+gate = "g.hotfix"
+
+[[gate]]
+id = "g.verify"
+stage = "rel.verify"
+name = "Release check against the QA record"
+kind = "rule-only"
+cite = "ex-defaults:7"
+basis = "default"
+
+  [[gate.outcome]]
+  id = "o.verify-pass"
+  label = "a PASS is recorded for this exact build: the developer ships it"
+  kind = "PASS"
+  to = "rel.ship"
+  cite = "ex-release:3-5"
+
+  [[gate.outcome]]
+  id = "o.verify-waiver"
+  label = "no PASS record but a written waiver of the lead for the failing case: the developer ships it, for this one release"
+  kind = "WAIVE"
+  waiver_by = "lead"
+  to = "rel.ship"
+  cite = "ex-release:3, ex-release:25"
+
+  [[gate.outcome]]
+  id = "o.verify-refuse"
+  label = "no PASS record and no written waiver: refused, nothing is shipped"
+  kind = "FAIL-nodefect"
+  to = "t.refused"
+  cite = "ex-release:6"
+
+[[gate]]
+id = "g.hotfix"
+stage = "rel.hotfix"
+name = "Hotfix path: no gate"
+kind = "bypass"
+cite = "ex-dev:15-16"
+basis = "observed"
+
+  [[gate.outcome]]
+  id = "o.hotfix-go"
+  label = "goes to production without QA"
+  kind = "BYPASS"
+  skips = "the QA lane"
+  to = "t.shipped"
+  cite = "ex-dev:16"
+
+[[bypass]]
+name = "hotfix"
+skips = "the QA lane"
+text = "A production outage may be fixed straight from the main branch; QA is skipped and the lead is told within one hour."
+cite = "ex-dev:15-16"
+stage = "rel.hotfix"
+from_lane = "build"

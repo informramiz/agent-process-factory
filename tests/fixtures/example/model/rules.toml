@@ -1,0 +1,92 @@
+# Rules of the example team. Each carries a cite, an enforcement kind and a basis:
+#   basis = "observed"  a document of the team says it (the cite is that document)
+#   basis = "default"   a setting the factory ships that a team may change (the cite is the document that states it)
+#   basis = "proposed"  an improvement nobody does yet (the cite is the document that proposes it)
+
+[[rule]]
+id = "r.review-before-qa"
+title = "Every change is reviewed by the lead before QA"
+text = "Every change is reviewed by the lead before it goes to QA."
+owner = "model-owned"
+basis = "observed"
+cite = "ex-dev:9"
+roles = ["lead", "dev"]
+lanes = ["build"]
+enforcement = { kind = "human", by = "the team lead, in the review" }
+
+[[rule]]
+id = "r.one-verdict"
+title = "Each tested build gets one recorded verdict"
+text = "Every build that is run gets one recorded verdict, PASS or FAIL; BLOCKED is a separate outcome that a person decides, and a run that failed for no code reason is RETRY, which is not a verdict."
+owner = "model-owned"
+basis = "observed"
+cite = "ex-qa:5"
+roles = ["qa-engineer", "gate-script"]
+lanes = ["qa"]
+enforcement = { kind = "script", cite = "ex-gate:13-29", note = "The script records the build and the verdict, accepts PASS and FAIL, refuses any other word and refuses a second verdict for the same build in its records folder; BLOCKED is decided by a person and never recorded by the script." }
+
+[[rule]]
+id = "r.fail-returns"
+title = "A FAIL goes back to the developer with the failing case"
+text = "A FAIL goes back to the developer with the failing case."
+owner = "model-owned"
+basis = "observed"
+cite = "ex-qa:11"
+roles = ["qa-engineer", "dev"]
+lanes = ["qa", "build"]
+enforcement = { kind = "none-found", searched = "scripts/qa-gate.sh only records the verdict and sends nothing" }
+
+[[rule]]
+id = "r.review-count"
+title = "Case list reviewers before the run"
+text = "The case list needs one reviewer before the run."
+owner = "model-owned"
+basis = "observed"
+cite = "ex-qa:17"
+roles = ["qa-engineer", "lead"]
+lanes = ["qa"]
+enforcement = { kind = "none-in-model" }
+
+[[rule]]
+id = "r.release-needs-pass"
+title = "Except a hotfix, release only with a QA PASS or a written waiver"
+text = "Except for a hotfix, a build is released only if QA recorded a PASS for that exact build, or the lead waived its failing case in writing."
+owner = "model-owned"
+basis = "observed"
+cite = "ex-release:3"
+roles = ["dev", "gate-script"]
+lanes = ["release"]
+enforcement = { kind = "none-in-model" }
+
+[[rule]]
+id = "r.retry-not-verdict"
+title = "A run that failed for no code reason is RETRY, not a verdict"
+text = "A run that failed for no code reason is a RETRY, not a verdict: nothing is recorded for it, and it is run again at most twice; the re-run that finishes gets the one verdict."
+owner = "model-owned"
+basis = "observed"
+cite = "ex-qa:13"
+roles = ["qa-engineer"]
+lanes = ["qa"]
+enforcement = { kind = "none-found", searched = "scripts/qa-gate.sh records PASS and FAIL only and counts no re-runs" }
+
+[[rule]]
+id = "r.retry-twice"
+title = "A run that failed for no code reason is retried at most twice"
+text = "A run that failed for no code reason is retried at most 2 times. A team may change the number in its own model."
+owner = "model-owned"
+basis = "default"
+cite = "ex-defaults:3, ex-defaults:6"
+roles = ["qa-engineer"]
+lanes = ["qa"]
+enforcement = { kind = "none-in-model" }
+
+[[rule]]
+id = "r.checksum-compare"
+title = "Compare the tested file with the shipped file"
+text = "Record the checksum of the tested file and compare it at upload."
+owner = "model-owned"
+basis = "proposed"
+cite = "ex-proposals:5"
+roles = ["dev", "gate-script"]
+lanes = ["release"]
+enforcement = { kind = "none-found", searched = "scripts/qa-gate.sh and docs/release-policy.md contain no checksum step" }

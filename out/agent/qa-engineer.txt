@@ -1,0 +1,26 @@
+factory-revision: b8d3e0adab26
+Role: QA engineer
+Writes the case list, runs the gate script and gives the one verdict of a build.
+Source: ex-qa:3-5
+
+Stage: [observed practice] QA reads the change notes and writes the case list (lane qa)
+  next: QA runs the gate script and records one verdict
+Stage: [observed practice] QA runs the gate script and records one verdict (lane qa)
+  gate: [observed practice] qa-gate.sh: records one verdict per build
+  PASS: PASS recorded for this build: hand-off to the release lane -> Hand-off to the release lane
+  FAIL-defect: FAIL recorded: the build goes back to the developer with the failing case -> A developer works the ticket on one branch
+  ERROR: usage error, a second verdict for the same build, or a record that could not be written: nothing is recorded, the lead decides -> Raised to the lead as a decision
+  BLOCKED (device): the test device is down: BLOCKED, the lead is told -> Raised to the lead as a decision
+  RETRY: the run failed for no code reason: RETRY, not a verdict; run again, the re-run that finishes gets the one verdict -> QA runs the gate script and records one verdict; max 2, then Raised to the lead as a decision
+  WAIVE: the lead waives a failing case for one release, in writing: the release check accepts the written waiver -> Hand-off to the release lane by Team lead [conflict c2]
+Hand-off: [observed practice] QA engineer -> Team lead: A blocked run, with the reason
+Hand-off: [observed practice] Team lead -> QA engineer: The reviewed change and one line of change notes
+
+Rules for this role: 5. Cross-lane and lane-less rules are listed by title below; single-lane groups are one line each. Read a rule before you act on it:
+  ./load --rev <rev> --rules <id>,<id>   (full text; <rev> = Job revision above, pass it always)
+  ./load --rev <rev> --role qa-engineer --lane <lane-id>   (every rule of that lane, titles and marks as here)
+[build+qa]
+fail-returns A FAIL goes back to the developer with the failing case
+[qa] 4 rules: ./load --rev <rev> --role qa-engineer --lane qa
+
+Open conflicts (not decided): c1

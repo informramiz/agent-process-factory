@@ -1,0 +1,32 @@
+# Where two sources disagree, the model records both sides and does not choose.
+# status: undecided, changed, wrong, owner-decided (needs owner_ruling) or settled (needs settled_by).
+# The dates below are made up for the example.
+
+[[conflict]]
+id = "c1"
+title = "Reviewers needed for the case list"
+status = "undecided"
+checked = "2001-01-15"
+check_note = "Both sides re-read: the QA process says one reviewer, the release policy says two."
+changes_reader_action = true
+question = "How many reviewers does the case list need?"
+affects = ["r.review-count"]
+a_cite = "ex-qa:17"
+a_text = "The case list needs one reviewer before the run."
+b_cite = "ex-release:10"
+b_text = "The case list needs two reviewers before the run."
+
+[[conflict]]
+id = "c2"
+title = "Who may waive a failing case"
+status = "settled"
+settled_by = "ex-release:24"
+checked = "2001-01-15"
+check_note = "The release policy says in its own words that its line wins over other documents, so the lead alone waives."
+changes_reader_action = false
+question = "Who may waive a failing case?"
+affects = ["o.run-waive"]
+a_cite = "ex-dev:20"
+a_text = "The developer may waive a failing case when the lead is away."
+b_cite = "ex-qa:18, ex-release:24"
+b_text = "Only the lead waives a failing case, in writing."

@@ -1,0 +1,24 @@
+# Settings of this factory. The model (model/) says what is true; this file says where to read it.
+# Relative paths are relative to this file. Env overrides: FACTORY_ROOT_<ID> (one root), FACTORY_CONFIG (this file).
+# See lib/config.py.
+
+[project]
+name = "Example team factory"
+about = "How the example team builds, tests and releases its product"
+load_command = "./load"     # the command the generated role texts tell a reader to run (from the folder that holds `load`)
+
+[roots]
+git_base = ".."             # only used by git roots; this example has none
+
+[roots.file]
+team = "team"               # the example team's own documents, shipped with the example
+
+[guard]
+shared_roots = ["team"]     # every root id the model may use
+shared_repos = []
+repo_owners = []
+repo_name_patterns = []
+no_baseline_roots = []
+
+[schema]
+require_basis = true        # every rule, stage, gate and hand-off says: observed, default or proposed
