@@ -5,6 +5,9 @@ per-role texts for people and agents. Every claim in the model cites a line of o
 documents (a process page, a script, a policy). The tool re-reads those documents and tells you when
 they drift from the model, so the pages cannot go stale without somebody being told.
 
+This repository is the map-and-check part of a larger way of working, which also has a playbook, agent roles,
+a build loop, and review and QA gates. Those parts are not included here.
+
 Python 3.11+ and the standard library only; no package to install. The bundled example needs no network (it has file roots only);
 a git root makes `./check` ask its remote, read-only (see below).
 
