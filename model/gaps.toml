@@ -1,0 +1,27 @@
+# Gaps: things the sources leave open. Each cites the lines it rests on, or says what was read and searched.
+
+[[gap]]
+id = "G1"
+text = "No source says what QA does with a hotfix after it shipped. The hotfix path skips QA and only the lead is told."
+cite = "ex-dev:15-16"
+affects = ["rel.hotfix"]
+
+[[gap]]
+id = "G2"
+text = "Nothing verifies that the file shipped to production byte-matches the file QA tested. The policy says the shipped file must be the tested file, but the release check compares build ids only, and the shipped file is chosen by hand. A team could close this by recording the checksum at QA and comparing it at upload."
+cite = "ex-release:14-15"
+affects = ["rel.ship"]
+
+  [[gap.proof]]
+  cite = "ex-release:15"
+  quote = "nothing compares its bytes with the tested file"
+
+[[gap]]
+id = "G3"
+text = "No source says where release notes are published. The policy says the developer who ships a build writes them, and that the place is not written down yet."
+cite = "ex-release:19-20"
+affects = ["rel.ship"]
+
+  [[gap.proof]]
+  cite = "ex-release:20"
+  quote = "Where the notes are published is not written down yet"

@@ -1,0 +1,5 @@
+__pycache__/
+releases/
+reports/
+.publish.lock
+.attempt-unrecorded

@@ -1,0 +1,205 @@
+{
+ "roles": [
+  {
+   "items": {
+    "document": [
+     {
+      "name": "docs/dev-process.md",
+      "path": "team/docs/dev-process.md",
+      "rules": [
+       "r.review-before-qa"
+      ],
+      "source": "ex-dev",
+      "stages": [
+       "b.plan",
+       "b.review"
+      ]
+     },
+     {
+      "name": "docs/qa-process.md",
+      "path": "team/docs/qa-process.md",
+      "rules": [
+       "r.review-count"
+      ],
+      "source": "ex-qa",
+      "stages": []
+     }
+    ],
+    "rule-file": [],
+    "script": [],
+    "skill": []
+   },
+   "name": "Team lead",
+   "role": "lead",
+   "rule_count": 2,
+   "stage_count": 2
+  },
+  {
+   "items": {
+    "document": [
+     {
+      "name": "docs/dev-process.md",
+      "path": "team/docs/dev-process.md",
+      "rules": [
+       "r.review-before-qa"
+      ],
+      "source": "ex-dev",
+      "stages": [
+       "b.implement",
+       "rel.hotfix"
+      ]
+     },
+     {
+      "name": "docs/proposals.md",
+      "path": "team/docs/proposals.md",
+      "rules": [
+       "r.checksum-compare"
+      ],
+      "source": "ex-proposals",
+      "stages": []
+     },
+     {
+      "name": "docs/qa-process.md",
+      "path": "team/docs/qa-process.md",
+      "rules": [
+       "r.fail-returns"
+      ],
+      "source": "ex-qa",
+      "stages": []
+     },
+     {
+      "name": "docs/release-policy.md",
+      "path": "team/docs/release-policy.md",
+      "rules": [
+       "r.release-needs-pass"
+      ],
+      "source": "ex-release",
+      "stages": [
+       "rel.ship"
+      ]
+     }
+    ],
+    "rule-file": [],
+    "script": [],
+    "skill": []
+   },
+   "name": "Developer",
+   "role": "dev",
+   "rule_count": 4,
+   "stage_count": 3
+  },
+  {
+   "items": {
+    "document": [
+     {
+      "name": "docs/factory-defaults.md",
+      "path": "team/docs/factory-defaults.md",
+      "rules": [
+       "r.retry-twice"
+      ],
+      "source": "ex-defaults",
+      "stages": []
+     },
+     {
+      "name": "docs/qa-process.md",
+      "path": "team/docs/qa-process.md",
+      "rules": [
+       "r.fail-returns",
+       "r.one-verdict",
+       "r.retry-not-verdict",
+       "r.review-count"
+      ],
+      "source": "ex-qa",
+      "stages": [
+       "q.candidate",
+       "q.run"
+      ]
+     }
+    ],
+    "rule-file": [],
+    "script": [
+     {
+      "name": "scripts/qa-gate.sh",
+      "path": "team/scripts/qa-gate.sh",
+      "rules": [
+       "r.one-verdict"
+      ],
+      "source": "ex-gate",
+      "stages": [
+       "q.run"
+      ]
+     }
+    ],
+    "skill": []
+   },
+   "name": "QA engineer",
+   "role": "qa-engineer",
+   "rule_count": 5,
+   "stage_count": 2
+  },
+  {
+   "items": {
+    "document": [
+     {
+      "name": "docs/factory-defaults.md",
+      "path": "team/docs/factory-defaults.md",
+      "rules": [],
+      "source": "ex-defaults",
+      "stages": [
+       "rel.verify"
+      ]
+     },
+     {
+      "name": "docs/proposals.md",
+      "path": "team/docs/proposals.md",
+      "rules": [
+       "r.checksum-compare"
+      ],
+      "source": "ex-proposals",
+      "stages": [
+       "rel.checksum"
+      ]
+     },
+     {
+      "name": "docs/qa-process.md",
+      "path": "team/docs/qa-process.md",
+      "rules": [
+       "r.one-verdict"
+      ],
+      "source": "ex-qa",
+      "stages": []
+     },
+     {
+      "name": "docs/release-policy.md",
+      "path": "team/docs/release-policy.md",
+      "rules": [
+       "r.release-needs-pass"
+      ],
+      "source": "ex-release",
+      "stages": [
+       "rel.verify"
+      ]
+     }
+    ],
+    "rule-file": [],
+    "script": [
+     {
+      "name": "scripts/qa-gate.sh",
+      "path": "team/scripts/qa-gate.sh",
+      "rules": [
+       "r.one-verdict"
+      ],
+      "source": "ex-gate",
+      "stages": []
+     }
+    ],
+    "skill": []
+   },
+   "name": "Gate script",
+   "role": "gate-script",
+   "rule_count": 3,
+   "stage_count": 2
+  }
+ ],
+ "stamp": "factory-revision: b8d3e0adab26"
+}

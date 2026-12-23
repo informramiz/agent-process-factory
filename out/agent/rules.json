@@ -1,0 +1,224 @@
+{
+ "lanes": [
+  "build",
+  "qa",
+  "release"
+ ],
+ "roles": [
+  "lead",
+  "dev",
+  "qa-engineer",
+  "gate-script"
+ ],
+ "rules": [
+  {
+   "applies": "",
+   "basis": "observed",
+   "cite": "ex-dev:9",
+   "enforcement": {
+    "by": "the team lead, in the review",
+    "kind": "human"
+   },
+   "id": "r.review-before-qa",
+   "lanes": [
+    "build"
+   ],
+   "no_role": "",
+   "owner": "model-owned",
+   "roles": [
+    "lead",
+    "dev"
+   ],
+   "sources": {
+    "ex-dev": "team/docs/dev-process.md"
+   },
+   "text": "Every change is reviewed by the lead before it goes to QA.",
+   "title": "Every change is reviewed by the lead before QA",
+   "undecided": []
+  },
+  {
+   "applies": "",
+   "basis": "observed",
+   "cite": "ex-qa:5",
+   "enforcement": {
+    "cite": "ex-gate:13-29",
+    "kind": "script",
+    "note": "The script records the build and the verdict, accepts PASS and FAIL, refuses any other word and refuses a second verdict for the same build in its records folder; BLOCKED is decided by a person and never recorded by the script."
+   },
+   "id": "r.one-verdict",
+   "lanes": [
+    "qa"
+   ],
+   "no_role": "",
+   "owner": "model-owned",
+   "roles": [
+    "qa-engineer",
+    "gate-script"
+   ],
+   "sources": {
+    "ex-gate": "team/scripts/qa-gate.sh",
+    "ex-qa": "team/docs/qa-process.md"
+   },
+   "text": "Every build that is run gets one recorded verdict, PASS or FAIL; BLOCKED is a separate outcome that a person decides, and a run that failed for no code reason is RETRY, which is not a verdict.",
+   "title": "Each tested build gets one recorded verdict",
+   "undecided": []
+  },
+  {
+   "applies": "",
+   "basis": "observed",
+   "cite": "ex-qa:11",
+   "enforcement": {
+    "kind": "none-found",
+    "searched": "scripts/qa-gate.sh only records the verdict and sends nothing"
+   },
+   "id": "r.fail-returns",
+   "lanes": [
+    "qa",
+    "build"
+   ],
+   "no_role": "",
+   "owner": "model-owned",
+   "roles": [
+    "qa-engineer",
+    "dev"
+   ],
+   "sources": {
+    "ex-qa": "team/docs/qa-process.md"
+   },
+   "text": "A FAIL goes back to the developer with the failing case.",
+   "title": "A FAIL goes back to the developer with the failing case",
+   "undecided": []
+  },
+  {
+   "applies": "",
+   "basis": "observed",
+   "cite": "ex-qa:17",
+   "enforcement": {
+    "kind": "none-in-model"
+   },
+   "id": "r.review-count",
+   "lanes": [
+    "qa"
+   ],
+   "no_role": "",
+   "owner": "model-owned",
+   "roles": [
+    "qa-engineer",
+    "lead"
+   ],
+   "sources": {
+    "ex-qa": "team/docs/qa-process.md"
+   },
+   "text": "The case list needs one reviewer before the run.",
+   "title": "Case list reviewers before the run",
+   "undecided": [
+    {
+     "a_cite": "ex-qa:17",
+     "a_text": "The case list needs one reviewer before the run.",
+     "b_cite": "ex-release:10",
+     "b_text": "The case list needs two reviewers before the run.",
+     "id": "c1",
+     "question": "How many reviewers does the case list need?",
+     "title": "Reviewers needed for the case list"
+    }
+   ]
+  },
+  {
+   "applies": "",
+   "basis": "observed",
+   "cite": "ex-release:3",
+   "enforcement": {
+    "kind": "none-in-model"
+   },
+   "id": "r.release-needs-pass",
+   "lanes": [
+    "release"
+   ],
+   "no_role": "",
+   "owner": "model-owned",
+   "roles": [
+    "dev",
+    "gate-script"
+   ],
+   "sources": {
+    "ex-release": "team/docs/release-policy.md"
+   },
+   "text": "Except for a hotfix, a build is released only if QA recorded a PASS for that exact build, or the lead waived its failing case in writing.",
+   "title": "Except a hotfix, release only with a QA PASS or a written waiver",
+   "undecided": []
+  },
+  {
+   "applies": "",
+   "basis": "observed",
+   "cite": "ex-qa:13",
+   "enforcement": {
+    "kind": "none-found",
+    "searched": "scripts/qa-gate.sh records PASS and FAIL only and counts no re-runs"
+   },
+   "id": "r.retry-not-verdict",
+   "lanes": [
+    "qa"
+   ],
+   "no_role": "",
+   "owner": "model-owned",
+   "roles": [
+    "qa-engineer"
+   ],
+   "sources": {
+    "ex-qa": "team/docs/qa-process.md"
+   },
+   "text": "A run that failed for no code reason is a RETRY, not a verdict: nothing is recorded for it, and it is run again at most twice; the re-run that finishes gets the one verdict.",
+   "title": "A run that failed for no code reason is RETRY, not a verdict",
+   "undecided": []
+  },
+  {
+   "applies": "",
+   "basis": "default",
+   "cite": "ex-defaults:3, ex-defaults:6",
+   "enforcement": {
+    "kind": "none-in-model"
+   },
+   "id": "r.retry-twice",
+   "lanes": [
+    "qa"
+   ],
+   "no_role": "",
+   "owner": "model-owned",
+   "roles": [
+    "qa-engineer"
+   ],
+   "sources": {
+    "ex-defaults": "team/docs/factory-defaults.md"
+   },
+   "text": "A run that failed for no code reason is retried at most 2 times. A team may change the number in its own model.",
+   "title": "A run that failed for no code reason is retried at most twice",
+   "undecided": []
+  },
+  {
+   "applies": "",
+   "basis": "proposed",
+   "cite": "ex-proposals:5",
+   "enforcement": {
+    "kind": "none-found",
+    "searched": "scripts/qa-gate.sh and docs/release-policy.md contain no checksum step"
+   },
+   "id": "r.checksum-compare",
+   "lanes": [
+    "release"
+   ],
+   "no_role": "",
+   "owner": "model-owned",
+   "roles": [
+    "dev",
+    "gate-script"
+   ],
+   "sources": {
+    "ex-proposals": "team/docs/proposals.md"
+   },
+   "text": "Record the checksum of the tested file and compare it at upload.",
+   "title": "Compare the tested file with the shipped file",
+   "undecided": []
+  }
+ ],
+ "stamp": "factory-revision: b8d3e0adab26"
+}

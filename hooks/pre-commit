@@ -1,0 +1,61 @@
+#!/bin/sh
+# Optional. For a repository that keeps the factory in a factory/ folder: copy it to .git/hooks/pre-commit.
+# Refuses a commit when the STAGED factory/out/ is not exactly what a clean build of the STAGED
+# factory/ gives. It reads the index, never the working tree, and never through a checkout: the
+# staged factory/ is written to a temp folder from the raw stage-0 index blobs (git ls-files -s and
+# git cat-file), so no eol, working-tree-encoding or filter setting rewrites a byte, then built there
+# and compared with the staged out/. An unmerged entry, a symlink, a submodule or any mode other than
+# a regular file refuses, and so does any failure to read a blob.
+top=$(git rev-parse --show-toplevel) || { echo "factory: cannot find the repository top" >&2; exit 1; }
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/factory-hook.XXXXXX") || { echo "factory: cannot make a temp folder" >&2; exit 1; }
+trap 'rm -rf "$tmp"' EXIT HUP INT TERM
+cd "$top" || exit 1
+git ls-files -s -z -- factory > "$tmp/list" || { echo "factory: cannot read the index" >&2; exit 1; }
+# nothing staged under factory/: this repo has no factory to check
+[ -s "$tmp/list" ] || exit 0
+mkdir "$tmp/x" || exit 1
+PYTHONDONTWRITEBYTECODE=1 python3 -I - "$tmp/list" "$tmp/x" <<'PY' || { echo "factory: cannot export the staged factory/ exactly as staged; refusing" >&2; exit 1; }
+import os
+import subprocess
+import sys
+from pathlib import PurePosixPath
+
+listing, dest = sys.argv[1], sys.argv[2]
+for rec in open(listing, "rb").read().split(b"\0"):
+    if not rec:
+        continue
+    meta, _, path = rec.partition(b"\t")
+    mode, sha, stage = meta.decode().split()
+    rel = os.fsdecode(path)
+    pp = PurePosixPath(rel)
+    if stage != "0":
+        sys.exit("unmerged entry " + rel)
+    if mode not in ("100644", "100755"):
+        sys.exit("not a regular file (mode %s): %s" % (mode, rel))
+    if pp.is_absolute() or ".." in pp.parts or "." in pp.parts:
+        sys.exit("unsafe path " + rel)
+    blob = subprocess.run(["git", "cat-file", "blob", sha], capture_output=True)
+    if blob.returncode != 0:
+        sys.exit("cannot read blob for " + rel)
+    target = os.path.join(dest, rel)
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    with open(target, "wb") as fh:
+        fh.write(blob.stdout)
+    os.chmod(target, int(mode[-3:], 8))
+PY
+[ -d "$tmp/x/factory" ] || { echo "factory: the staged factory/ did not export; refusing" >&2; exit 1; }
+cd "$tmp/x/factory" || exit 1
+PYTHONDONTWRITEBYTECODE=1 python3 -I - "$tmp/x/factory" <<'PY' || { echo "factory: staged out/ is stale or the staged model is invalid; run factory/build and git add factory/out" >&2; exit 1; }
+import sys
+from pathlib import Path
+# -I ignores PYTHON* variables and the working directory; the exported engine is added explicitly
+sys.path.insert(0, sys.argv[1])
+from lib.build import make_tree
+from lib.publish import compare_dir
+tree, rev, errs = make_tree(Path("."))
+if errs:
+    sys.exit(1)
+out = Path("out")
+# exact bytes and exact tree: CRLF, symlinks, extra files and extra empty folders all refuse
+sys.exit(1 if not out.is_dir() or compare_dir(tree, out) else 0)
+PY

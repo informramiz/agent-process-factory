@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+"""Make model/baseline.toml: shared script files (scripts/** and tools/** of the shared git roots) that exist now and were NOT read.
+
+  ./baseline            dry run: print per-root counts of undeclared script files, write nothing
+  ./baseline --write    add them to model/baseline.toml (only a person runs this, on purpose)
+
+Build, check and publish never write the baseline. Only scripts/** and tools/** of roots not listed in
+factory.toml [guard] no_baseline_roots can be added; workflows, skills and shared scripts must be read. Local only, no network."""
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from lib.baseline import main
+sys.exit(main(sys.argv[1:]))

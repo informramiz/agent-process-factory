@@ -1,0 +1,70 @@
+# Build lane of the example team: from a ticket to a reviewed change that goes to QA.
+# Every stage, gate and hand-off carries a cite and a basis (observed, default or proposed).
+
+[[stage]]
+id = "b.plan"
+lane = "build"
+order = 1
+name = "The lead writes a ticket with a goal and acceptance notes"
+owner = "lead"
+inputs = ["a request for work"]
+outputs = ["a ticket"]
+cite = "ex-dev:3-4"
+basis = "observed"
+entry = true
+next = "b.implement"
+
+[[stage]]
+id = "b.implement"
+lane = "build"
+order = 2
+name = "A developer works the ticket on one branch"
+owner = "dev"
+inputs = ["a ticket"]
+outputs = ["a change on a branch"]
+cite = "ex-dev:8"
+basis = "observed"
+next = "b.review"
+
+[[stage]]
+id = "b.review"
+lane = "build"
+order = 3
+name = "The lead reviews the change before it goes to QA"
+owner = "lead"
+inputs = ["a change on a branch"]
+outputs = ["a reviewed change with one line of change notes"]
+cite = "ex-dev:9-11"
+basis = "observed"
+gate = "g.review"
+
+[[gate]]
+id = "g.review"
+stage = "b.review"
+name = "Lead review"
+kind = "rule-only"
+cite = "ex-dev:9-11"
+basis = "observed"
+
+  [[gate.outcome]]
+  id = "o.review-ok"
+  label = "reviewed: the change goes to QA with one line of change notes"
+  kind = "PASS"
+  to = "t.to-qa"
+  cite = "ex-dev:11"
+
+  [[gate.outcome]]
+  id = "o.review-changes"
+  label = "the lead sends the change back to the developer with comments"
+  kind = "FAIL-defect"
+  to = "b.implement"
+  cite = "ex-dev:10"
+
+[[handoff]]
+id = "h.dev-to-qa"
+from = "lead"
+to = "qa-engineer"
+what = "The reviewed change and one line of change notes"
+stage = "b.review"
+cite = "ex-dev:11"
+basis = "observed"

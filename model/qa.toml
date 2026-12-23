@@ -1,0 +1,120 @@
+# QA lane of the example team: one candidate build, one run of the gate script, one verdict.
+
+[[terminal]]
+id = "t.to-qa"
+name = "Hand-off to the QA lane"
+lane = "qa"
+note = "Continues in the QA lane at q.candidate."
+continues = "q.candidate"
+
+[[terminal]]
+id = "t.to-release"
+name = "Hand-off to the release lane"
+lane = "release"
+note = "Continues in the release lane at rel.verify."
+continues = "rel.verify"
+
+[[terminal]]
+id = "t.raise-lead"
+name = "Raised to the lead as a decision"
+cite = "ex-qa:12"
+
+[[stage]]
+id = "q.candidate"
+lane = "qa"
+order = 1
+name = "QA reads the change notes and writes the case list"
+owner = "qa-engineer"
+inputs = ["a reviewed change with one line of change notes"]
+outputs = ["a case list"]
+cite = "ex-qa:3-4"
+basis = "observed"
+entry = true
+next = "q.run"
+
+[[stage]]
+id = "q.run"
+lane = "qa"
+order = 2
+name = "QA runs the gate script and records one verdict"
+owner = "qa-engineer"
+inputs = ["a case list", "a candidate build id"]
+outputs = ["one recorded verdict, PASS or FAIL (BLOCKED is decided by a person; RETRY is not a verdict)"]
+cite = "ex-qa:5, ex-qa:9-10"
+basis = "observed"
+gate = "g.run"
+
+[[gate]]
+id = "g.run"
+stage = "q.run"
+name = "qa-gate.sh: records one verdict per build"
+kind = "scripted"
+script_ref = "ex-gate"
+exit_codes = [0, 1, 2]
+cite = "ex-qa:9-10"
+basis = "observed"
+waiver_entry_points = ["qa-gate.sh"]  # the script checked for waiver handling; it has no waiver option
+waiver_not_eligible = []
+waiver_env_var = false
+waiver_flags = "all"
+waiver_flag_count = 0
+
+  [[gate.outcome]]
+  id = "o.run-pass"
+  label = "PASS recorded for this build: hand-off to the release lane"
+  kind = "PASS"
+  to = "t.to-release"
+  exit = [0]
+  cite = "ex-qa:9-10"
+
+  [[gate.outcome]]
+  id = "o.run-fail"
+  label = "FAIL recorded: the build goes back to the developer with the failing case"
+  kind = "FAIL-defect"
+  to = "b.implement"
+  exit = [1]
+  cite = "ex-qa:10-11"
+
+  [[gate.outcome]]
+  id = "o.run-usage"
+  label = "usage error, a second verdict for the same build, or a record that could not be written: nothing is recorded, the lead decides"
+  kind = "ERROR"
+  to = "t.raise-lead"
+  exit = [2]
+  cite = "ex-qa:10"
+
+  [[gate.outcome]]
+  id = "o.run-blocked"
+  label = "the test device is down: BLOCKED, the lead is told"
+  kind = "BLOCKED"
+  cause = "device"
+  to = "t.raise-lead"
+  cite = "ex-qa:12"
+
+  [[gate.outcome]]
+  id = "o.run-retry"
+  label = "the run failed for no code reason: RETRY, not a verdict; run again, the re-run that finishes gets the one verdict"
+  kind = "RETRY"
+  limit = 2
+  on_limit = "t.raise-lead"
+  to = "q.run"
+  cite = "ex-qa:13"
+  note = "Nothing is recorded for a RETRY, so the one-verdict rule (r.one-verdict) is untouched. The limit of two re-runs is also the factory default (rule r.retry-twice); the QA process states it too (r.retry-not-verdict)."
+
+  [[gate.outcome]]
+  id = "o.run-waive"
+  label = "the lead waives a failing case for one release, in writing: the release check accepts the written waiver"
+  kind = "WAIVE"
+  waiver_by = "lead"
+  to = "t.to-release"
+  conflict = "c2"
+  cite = "ex-qa:18"
+
+[[handoff]]
+id = "h.qa-to-lead"
+from = "qa-engineer"
+to = "lead"
+what = "A blocked run, with the reason"
+stage = "q.run"
+cite = "ex-qa:12"
+basis = "observed"

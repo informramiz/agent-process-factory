@@ -1,0 +1,25 @@
+# Roles of the example team: who does things. Hand-edited.
+
+[[role]]
+id = "lead"
+name = "Team lead"
+does = "Writes tickets, reviews every change, waives a failing case in writing, is told about blocked runs and hotfixes."
+cite = "ex-dev:3-4, ex-dev:9"
+
+[[role]]
+id = "dev"
+name = "Developer"
+does = "Works one ticket on one branch, fixes what QA sends back, ships the checked build."
+cite = "ex-dev:8, ex-release:5"
+
+[[role]]
+id = "qa-engineer"
+name = "QA engineer"
+does = "Writes the case list, runs the gate script and gives the one verdict of a build."
+cite = "ex-qa:3-5"
+
+[[role]]
+id = "gate-script"
+name = "Gate script"
+does = "The team's checker scripts: they decide by code and answer with an exit code."
+cite = "ex-qa:9-10"
