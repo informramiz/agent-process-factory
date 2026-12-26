@@ -1,12 +1,81 @@
-# Factory: a checked model of how your team builds, tests and releases
+# Jira Ticket Factory
+
+A daily loop for Claude Code: one Jira ticket in; a verdict, a draft pull request and a draft Jira update out. It covers one
+feature or fix at a time and is one part of a larger way of working. It doesn't promise that every ticket in every project
+will work.
+
+**You need:** Claude Code, a project in a git repository, and `bash` and `git`. To read tickets directly, Atlassian's MCP
+server signed in to your Jira (without it, paste the ticket). For UI changes, a browser, emulator, simulator or phone. A
+second model for review is optional; without one the review is marked weaker.
+
+**Start:** keep this folder on your machine, open Claude Code in your own project and say:
+
+> Read start-here.md from the factory folder and set up the factory in this project.
+
+**Example input:** the made-up ticket SHOP-12, "save items for later from the cart"
+([ticket](examples/save-for-later/ticket.md), [filled task page](examples/save-for-later/task.md)). Expected output:
+
+| Stage | Output for SHOP-12 |
+|---|---|
+| Read the ticket | five acceptance criteria, the two later comments, open questions such as "what if a saved item is out of stock?" |
+| Task page | scope in and out, six risks, one proof for each |
+| Build | a commit on a work branch and six proof files that name it |
+| Review | a finding count, "scope: clean" or the out-of-scope lines, then PASS or FAIL |
+| Screen check | screenshots of the cart and the saved list, with what each one showed |
+| Test | a table of cases with expected and actual results, and what wasn't tested |
+| Verdict and drafts | PASS, FAIL or BLOCKED, a draft pull request and a draft Jira update; nothing is posted without your yes |
+
+**Script-enforced:** only the proof check, [`gates/check-proof.sh`](gates/check-proof.sh), and only when it's run. It
+refuses a risk without a proof, a proof without a commit or files, an unknown commit, a result other than pass, and listed
+files that changed since that commit. It can't tell whether a proof is a good one.
+
+**Rule-only:** everything else, including the roles, review, screen check, testing and asking before a post or merge. The
+pages mark each rule `[script]` or `[rule]`.
+
+**What was tested:** All tests used Claude Code with one Claude model, an isolated configuration and an existing account
+(not a clean account). The test harness allowed common commands (git, test runners) and file edits in advance. The second
+review is a new session of the same model family, the weaker kind. Claude Code refused to write the approvals file, so the
+user created it from the shown text. With the current pages (a small Python command-line notes tool, made-up ticket), a
+fresh project went from setup to PASS. In the first review round the factory found by itself that note text starting
+"--tag=", which saved before the change, was now refused. It asked the user to fix or accept it, and the user accepted. Two
+review rounds failed before the fixes and acceptances. The tester returned it once more for two differences, which the
+user accepted. Three planted faults each got FAIL from a neutral prompt: an out-of-scope command (review), a broken list
+filter (tester), and an environment variable silently ignored while all unit tests passed (tester). A side-by-side run of
+the old and new commit happened in the PASS run and in the environment-variable run only, the latter only through a
+workaround: the tester got round a refused tar command by running it from a script. The broken-filter run could not compare
+because tar needed approval. The out-of-scope review did not compare. A separate observer session checked these four runs
+and passed them. It found three small things the PASS run missed: list crashes on a stored accented tag when output
+encoding is ASCII, hand-typed duplicate tags show twice, and matching ignores case only partly (STRASSE does not find
+straße). After those tests a wording change was added: ask for comparison approvals once, and never go round a refused
+command. One rerun of the broken-filter fault with it got FAIL, reported the comparison as not run and did not export the
+old code another way. It named the approval only after the refusal. The reviewer half of the change was not tested.
+That rerun's copy had no task page or proof files and the first broken-filter run had both, so the two setups differed.
+
+With earlier pages, two runs on the same project did not catch the "--tag=" refusal: one passed it, and one ended
+returned for other reasons. Planted faults on the sample shop cart (JavaScript, SHOP-12) failed correctly with earlier
+pages: a blank cart page when storage refuses writes (this exact fault is the worked example inside the reviewer prompt,
+so it proves little), an out-of-scope change, and a broken "Move to cart" flow. With the current pages, one run on the
+shop cart, in a separate folder on our machine, went from setup to PASS. The second review failed two rounds; the user
+had the first finding fixed and accepted a narrower remainder and other listed behaviour. The old and new code were
+compared. The user did not create the approvals file and approved commands when asked. The script that ran the sessions
+added its own test instructions and, in the setup turn only, a hook that trims long command output; the hook was
+blocked. Seen in two runs: the browser tool left its output folder in the project root. The repository's tests, check,
+build, publish and the proof check's own tests passed in a Linux container with no sign-in; no Claude session ran there.
+Not tested: a clean account, live Jira, other models, posting a real pull request or Jira update.
+
+Pages: [start-here.md](start-here.md), [the loop](loop/loop.md), `playbook/`, `roles/`, `gates/`, `examples/`.
+
+# The map tool: a checked model of how your team builds, tests and releases
+
+The rest of this page is about a second tool in this repository. Its map doesn't cover the Jira Ticket Factory pages yet.
 
 The factory turns one hand-edited model of your delivery process into pictures, pages and short
 per-role texts for people and agents. Every claim in the model cites a line of one of your own
 documents (a process page, a script, a policy). The tool re-reads those documents and tells you when
 they drift from the model, so the pages cannot go stale without somebody being told.
 
-This repository is the map-and-check part of a larger way of working, which also has a playbook, agent roles,
-a build loop, and review and QA gates. Those parts are not included here.
+This map-and-check tool is one part of a larger way of working. The daily loop of that way of working (playbook
+pages, agent roles, review and test gates) is in this repository too, described above; other parts are not.
 
 Python 3.11+ and the standard library only; no package to install. The bundled example needs no network (it has file roots only);
 a git root makes `./check` ask its remote, read-only (see below).
@@ -349,6 +418,9 @@ obligations of the engine or of your team; keep a gap of your own only where you
 ## Layout
 
 ```
+start-here.md                       Jira Ticket Factory: the file you give Claude Code
+loop/ playbook/ roles/ gates/       its loop, stage pages, role pages, review page and proof check
+examples/                           its made-up ticket and task page
 build check publish load baseline   entry points
 factory.toml                        where the roots are, project name, guard lists, schema switches
 lib/                                the engine (standard library only)
